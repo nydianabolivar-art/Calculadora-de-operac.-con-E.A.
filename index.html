@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Expresiones Algebraicas — UCompensar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #D8D4CB;
+    --border-strong: #B8B2A8;
+    --text: #1A1814;
+    --text-muted: #6B6560;
+    --text-hint: #9E9890;
+    --accent: #2D4A3E;
+    --accent-light: #E8F0ED;
+    --accent-mid: #4A7A66;
+    --danger: #8B2E2E;
+    --danger-bg: #FBF0F0;
+    --result-bg: #1A1814;
+    --result-text: #E8F4E0;
+    --mono: 'DM Mono', monospace;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'DM Sans', sans-serif;
+    --r: 10px;
+    --r-sm: 6px;
+  }
+
+  body {
+    font-family: var(--body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  /* ── Header ── */
+  header {
+    max-width: 720px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+  }
+
+  .logo-badge {
+    width: 44px;
+    height: 44px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-badge svg { width: 22px; height: 22px; }
+
+  .header-text h1 {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .header-text p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  /* ── Main layout ── */
+  .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 1.25rem 1.5rem;
+  }
+
+  .card-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .card-label span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+
+  /* ── Op buttons ── */
+  .op-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .op-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 9px 22px;
+    font-family: var(--body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: background .12s, color .12s, border-color .12s;
+    letter-spacing: .01em;
+  }
+
+  .op-btn:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent-mid); }
+
+  .op-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* ── Expr rows ── */
+  .expr-grid {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+
+  @media (max-width: 520px) { .expr-grid { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  select, input[type="text"] {
+    font-family: var(--body);
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color .12s, box-shadow .12s;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B6560'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+
+  input[type="text"]:focus, select:focus {
+    border-color: var(--accent-mid);
+    box-shadow: 0 0 0 3px rgba(74,122,102,.12);
+  }
+
+  .hint-text {
+    font-size: 11px;
+    color: var(--text-hint);
+    font-family: var(--mono);
+    margin-top: 2px;
+  }
+
+  /* ── Action row ── */
+  .action-row { display: flex; gap: 10px; }
+
+  .btn-calc {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--r-sm);
+    padding: 10px 28px;
+    font-family: var(--body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: .02em;
+    transition: background .12s, transform .08s;
+  }
+
+  .btn-calc:hover { background: #3a6352; }
+  .btn-calc:active { transform: scale(0.98); }
+
+  .btn-clear {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 10px 20px;
+    font-family: var(--body);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .12s;
+  }
+
+  .btn-clear:hover { background: var(--surface2); }
+
+  /* ── Result ── */
+  .result-card {
+    background: var(--result-bg);
+    border: 1px solid var(--result-bg);
+    border-radius: var(--r);
+    padding: 1.5rem;
+    display: none;
+  }
+
+  .result-card.visible { display: block; }
+
+  .result-card.error-state { background: var(--danger-bg); border-color: #F0C0C0; }
+
+  .result-op-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: #5A8A72;
+    margin-bottom: 8px;
+  }
+
+  .result-card.error-state .result-op-label { color: var(--danger); }
+
+  .result-value {
+    font-family: var(--mono);
+    font-size: 22px;
+    color: var(--result-text);
+    line-height: 1.4;
+    letter-spacing: -.01em;
+    word-break: break-all;
+  }
+
+  .result-card.error-state .result-value { color: var(--danger); font-size: 14px; }
+
+  .result-divider {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,.1);
+    margin: 1rem 0 .75rem;
+  }
+
+  .result-card.error-state .result-divider { display: none; }
+
+  .steps-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #5A8A72;
+    margin-bottom: 8px;
+  }
+
+  .steps-content {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: rgba(232,244,224,.65);
+    white-space: pre-wrap;
+    line-height: 1.9;
+  }
+
+  /* ── Info strip ── */
+  .info-strip {
+    background: var(--accent-light);
+    border: 1px solid #C0D9CE;
+    border-radius: var(--r-sm);
+    padding: .75rem 1rem;
+    font-size: 12px;
+    color: var(--accent);
+    line-height: 1.6;
+  }
+
+  .info-strip strong { font-weight: 500; }
+
+  /* ── Tipo badge ── */
+  .tipo-badge {
+    display: inline-block;
+    font-size: 11px;
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-weight: 500;
+    margin-top: 4px;
+    letter-spacing: .03em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7h16M4 12h10M4 17h6"/><circle cx="19" cy="17" r="3"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>Calculadora de Expresiones Algebraicas</h1>
+    <p>Matemática Fundamental — Modelo Universidad-Empresa · UCompensar</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Paso 1: Operación -->
+  <div class="card">
+    <div class="card-label">
+      <div class="step-num">1</div>
+      <span>Selecciona la operación</span>
+    </div>
+    <div class="op-row" id="opRow">
+      <button class="op-btn active" data-op="suma"     onclick="setOp(this)">+ &nbsp;Suma</button>
+      <button class="op-btn"        data-op="resta"    onclick="setOp(this)">− &nbsp;Resta</button>
+      <button class="op-btn"        data-op="producto" onclick="setOp(this)">× &nbsp;Producto</button>
+      <button class="op-btn"        data-op="cociente" onclick="setOp(this)">÷ &nbsp;Cociente</button>
+    </div>
+  </div>
+
+  <!-- Paso 2: Primera expresión -->
+  <div class="card">
+    <div class="card-label">
+      <div class="step-num">2</div>
+      <span>Primera expresión</span>
+    </div>
+    <div class="expr-grid">
+      <div class="field">
+        <label>Tipo de expresión</label>
+        <select id="tipo1" onchange="actualizarHint(1)">
+          <option value="monomio">Monomio&nbsp;&nbsp;(ej: 3x²)</option>
+          <option value="binomio" selected>Binomio&nbsp;&nbsp;(ej: 2x + 5)</option>
+          <option value="trinomio">Trinomio&nbsp;&nbsp;(ej: x² + 3x − 2)</option>
+          <option value="polinomio">Polinomio&nbsp;&nbsp;(ej: x³ − 2x² + x − 4)</option>
+        </select>
+        <span class="tipo-badge" id="badge1">Binomio: 2 términos</span>
+      </div>
+      <div class="field">
+        <label>Introduce la expresión</label>
+        <input type="text" id="expr1" placeholder="2x + 5" autocomplete="off" spellcheck="false" />
+        <span class="hint-text" id="hint1">Ejemplo: 2x + 5 &nbsp;·&nbsp; Usa x^2 para x²</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paso 3: Segunda expresión -->
+  <div class="card">
+    <div class="card-label">
+      <div class="step-num">3</div>
+      <span>Segunda expresión</span>
+    </div>
+    <div class="expr-grid">
+      <div class="field">
+        <label>Tipo de expresión</label>
+        <select id="tipo2" onchange="actualizarHint(2)">
+          <option value="monomio">Monomio&nbsp;&nbsp;(ej: 4x)</option>
+          <option value="binomio" selected>Binomio&nbsp;&nbsp;(ej: x − 3)</option>
+          <option value="trinomio">Trinomio&nbsp;&nbsp;(ej: x² − x + 6)</option>
+          <option value="polinomio">Polinomio&nbsp;&nbsp;(ej: 2x³ + x − 1)</option>
+        </select>
+        <span class="tipo-badge" id="badge2">Binomio: 2 términos</span>
+      </div>
+      <div class="field">
+        <label>Introduce la expresión</label>
+        <input type="text" id="expr2" placeholder="x − 3" autocomplete="off" spellcheck="false" />
+        <span class="hint-text" id="hint2">Ejemplo: x − 3 &nbsp;·&nbsp; Usa x^2 para x²</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botones -->
+  <div class="action-row">
+    <button class="btn-calc" onclick="calcular()">Calcular resultado</button>
+    <button class="btn-clear" onclick="limpiar()">Limpiar</button>
+  </div>
+
+  <!-- Resultado -->
+  <div class="result-card" id="resultCard">
+    <div class="result-op-label" id="resultLabel">Resultado</div>
+    <div class="result-value"   id="resultValue"></div>
+    <hr class="result-divider">
+    <div class="steps-label">Procedimiento paso a paso</div>
+    <div class="steps-content" id="resultSteps"></div>
+  </div>
+
+  <!-- Info -->
+  <div class="info-strip">
+    <strong>Formato de entrada:</strong> usa <code>x^2</code> para x², <code>x^3</code> para x³, etc.
+    Puedes usar <code>-</code> o <code>−</code> para términos negativos.
+    Ejemplos válidos: <code>3x^2 + 2x - 1</code> &nbsp;·&nbsp; <code>x^3 - 4x</code> &nbsp;·&nbsp; <code>5x</code> &nbsp;·&nbsp; <code>-2x^2 + 7</code>
+  </div>
+
+</main>
+
+<script>
+let opActual = 'suma';
+
+const hints = {
+  monomio:  { ej: ['3x^2', '-5x', '7x^3', '2x'],       desc: 'Monomio: 1 término'  },
+  binomio:  { ej: ['2x + 5', 'x - 3', '3x + 2', '4x - 1'], desc: 'Binomio: 2 términos' },
+  trinomio: { ej: ['x^2 + 3x - 2', '2x^2 - x + 4'],    desc: 'Trinomio: 3 términos' },
+  polinomio:{ ej: ['x^3 - 2x^2 + x - 4', '2x^4 + x^2 - 3x + 1'], desc: 'Polinomio: 4+ términos' }
+};
+
+function setOp(btn) {
+  document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  opActual = btn.dataset.op;
+}
+
+function actualizarHint(n) {
+  const tipo = document.getElementById('tipo' + n).value;
+  const info = hints[tipo];
+  document.getElementById('hint'  + n).textContent = 'Ejemplo: ' + info.ej[0] + '  ·  Usa x^2 para x²';
+  document.getElementById('badge' + n).textContent = info.desc;
+  document.getElementById('expr'  + n).placeholder = info.ej[0];
+}
+
+/* ── Parser de polinomio en x ── */
+function parsePolinomio(raw) {
+  let s = raw.trim()
+    .replace(/\s+/g, '')
+    .replace(/−/g, '-').replace(/–/g, '-')
+    .replace(/\*\*/g, '^').replace(/\*/g, '');
+
+  // Normaliza signos
+  s = s.replace(/\+-/g, '-').replace(/-\+/g, '-').replace(/\+\+/g, '+');
+
+  // Separa en términos
+  let raw_terms = s.match(/[+-]?[^+-]+/g);
+  if (!raw_terms) return null;
+
+  let terminos = [];
+  for (let t of raw_terms) {
+    if (t === '' || t === '+' || t === '-') continue;
+
+    // Monomio con x: ax^n, ax, x^n, x
+    let m = t.match(/^([+-]?\d*\.?\d*)x\^(\d+)$/i);
+    if (m) {
+      let c = m[1] === '' || m[1] === '+' ? 1 : m[1] === '-' ? -1 : parseFloat(m[1]);
+      terminos.push({ c, e: parseInt(m[2]) });
+      continue;
+    }
+    m = t.match(/^([+-]?\d*\.?\d*)x$/i);
+    if (m) {
+      let c = m[1] === '' || m[1] === '+' ? 1 : m[1] === '-' ? -1 : parseFloat(m[1]);
+      terminos.push({ c, e: 1 });
+      continue;
+    }
+    // Constante
+    m = t.match(/^([+-]?\d+\.?\d*)$/);
+    if (m) { terminos.push({ c: parseFloat(m[1]), e: 0 }); continue; }
+
+    return null; // no reconocido
+  }
+  return terminos.filter(t => t.c !== 0);
+}
+
+/* ── Polinomio a string legible ── */
+function sup(n) {
+  const chars = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  return String(n).split('').map(d => chars[d]).join('');
+}
+
+function termStr(c, e) {
+  if (c === 0) return '';
+  const cf = parseFloat(c.toFixed(6));
+  if (e === 0) return String(cf);
+  const xs = 'x' + (e > 1 ? sup(e) : '');
+  if (Math.abs(cf) === 1) return (cf < 0 ? '-' : '') + xs;
+  return cf + xs;
+}
+
+function poly2str(terms) {
+  if (!terms || terms.length === 0) return '0';
+  let s = '';
+  const sorted = [...terms].sort((a, b) => b.e - a.e);
+  for (let t of sorted) {
+    if (t.c === 0) continue;
+    const ts = termStr(t.c, t.e);
+    if (s === '' || t.c < 0) s += ts;
+    else s += ' + ' + ts;
+  }
+  return s || '0';
+}
+
+/* ── Operaciones ── */
+function addPoly(A, B) {
+  let map = {};
+  for (let t of A) map[t.e] = (map[t.e] || 0) + t.c;
+  for (let t of B) map[t.e] = (map[t.e] || 0) + t.c;
+  return Object.entries(map).map(([e, c]) => ({ c, e: parseInt(e) })).filter(t => t.c !== 0).sort((a, b) => b.e - a.e);
+}
+
+function subPoly(A, B) {
+  return addPoly(A, B.map(t => ({ c: -t.c, e: t.e })));
+}
+
+function mulPoly(A, B) {
+  let map = {};
+  for (let a of A) for (let b of B) {
+    let e = a.e + b.e, c = a.c * b.c;
+    map[e] = (map[e] || 0) + c;
+  }
+  return Object.entries(map).map(([e, c]) => ({ c, e: parseInt(e) })).filter(t => t.c !== 0).sort((a, b) => b.e - a.e);
+}
+
+function divPoly(A, B) {
+  if (B.length === 1 && B[0].e === 0) {
+    if (B[0].c === 0) return null;
+    let q = A.map(t => ({ c: parseFloat((t.c / B[0].c).toFixed(6)), e: t.e }));
+    return { q, r: [] };
+  }
+  let dividend = A.slice().sort((a, b) => b.e - a.e);
+  let divisor  = B.slice().sort((a, b) => b.e - a.e);
+  let quotient = [];
+  let rem = dividend.map(t => ({ ...t }));
+  while (rem.length > 0 && rem[0].e >= divisor[0].e) {
+    let c = rem[0].c / divisor[0].c;
+    let e = rem[0].e - divisor[0].e;
+    quotient.push({ c: parseFloat(c.toFixed(6)), e });
+    let sub = divisor.map(t => ({ c: t.c * c, e: t.e + e }));
+    rem = subPoly(rem, sub).sort((a, b) => b.e - a.e);
+  }
+  return { q: quotient.filter(t => t.c !== 0), r: rem.filter(t => t.c !== 0) };
+}
+
+/* ── Render resultado ── */
+function showResult(label, value, steps, isError) {
+  const card = document.getElementById('resultCard');
+  card.className = 'result-card visible' + (isError ? ' error-state' : '');
+  document.getElementById('resultLabel').textContent = label;
+  document.getElementById('resultValue').textContent = value;
+  document.getElementById('resultSteps').textContent = isError ? '' : steps;
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showError(msg) {
+  showResult('Error de entrada', msg, '', true);
+}
+
+/* ── Calcular ── */
+function calcular() {
+  const raw1 = document.getElementById('expr1').value.trim();
+  const raw2 = document.getElementById('expr2').value.trim();
+  if (!raw1 || !raw2) { showError('Por favor introduce ambas expresiones antes de calcular.'); return; }
+
+  const A = parsePolinomio(raw1);
+  const B = parsePolinomio(raw2);
+  if (!A || A.length === 0) { showError('No se pudo interpretar la primera expresión.\nFormato válido: 2x^2 + 3x - 1'); return; }
+  if (!B || B.length === 0) { showError('No se pudo interpretar la segunda expresión.\nFormato válido: x - 2'); return; }
+
+  const sa = poly2str(A), sb = poly2str(B);
+  const ops = { suma: '+', resta: '−', producto: '×', cociente: '÷' };
+  const sym = ops[opActual];
+
+  let result, steps, displayVal;
+
+  if (opActual === 'suma') {
+    result = addPoly(A, B);
+    displayVal = poly2str(result);
+    steps = `( ${sa} )  +  ( ${sb} )\n\nAgrupar términos semejantes:\n` + agruparSteps(A, B, 1) + `\n\nResultado:\n${displayVal}`;
+
+  } else if (opActual === 'resta') {
+    result = subPoly(A, B);
+    displayVal = poly2str(result);
+    steps = `( ${sa} )  −  ( ${sb} )\n\nDistribuir el signo negativo:\n−( ${sb} ) = ${poly2str(B.map(t=>({c:-t.c,e:t.e})))}\n\nAgrupar términos semejantes:\n` + agruparSteps(A, B.map(t=>({c:-t.c,e:t.e})), 1) + `\n\nResultado:\n${displayVal}`;
+
+  } else if (opActual === 'producto') {
+    result = mulPoly(A, B);
+    displayVal = poly2str(result);
+    let detalle = [];
+    for (let a of A) for (let b of B) {
+      const c = parseFloat((a.c * b.c).toFixed(6)), e = a.e + b.e;
+      detalle.push(`  ( ${termStr(a.c,a.e)} ) × ( ${termStr(b.c,b.e)} )  =  ${termStr(c,e)}`);
+    }
+    steps = `( ${sa} )  ×  ( ${sb} )\n\nDistributiva término a término:\n${detalle.join('\n')}\n\nAgrupar semejantes:\nResultado:\n${displayVal}`;
+
+  } else if (opActual === 'cociente') {
+    const div = divPoly(A, B);
+    if (!div) { showError('División por cero: el divisor no puede ser el polinomio cero.'); return; }
+    const q = poly2str(div.q);
+    const r = div.r.length > 0 ? poly2str(div.r) : '0';
+    displayVal = r !== '0' ? `Cociente: ${q}\nResiduo:  ${r}` : `Cociente: ${q}`;
+    steps = `( ${sa} )  ÷  ( ${sb} )\n\nDivisión de polinomios (algoritmo de Euclides):\n\nCociente: ${q}\nResiduo:  ${r}\n\nVerificación:\n( ${sb} ) × ( ${q} ) + ( ${r} )  =  ( ${sa} )`;
+  }
+
+  const opName = { suma: 'Suma', resta: 'Resta', producto: 'Producto', cociente: 'Cociente' }[opActual];
+  showResult(`${opName}  ·  ( ${sa} ) ${sym} ( ${sb} )`, displayVal, steps, false);
+}
+
+function agruparSteps(A, B, sign) {
+  let all = [...A, ...B];
+  let grados = [...new Set(all.map(t=>t.e))].sort((a,b)=>b-a);
+  let lines = [];
+  for (let e of grados) {
+    let ts = all.filter(t=>t.e===e);
+    if (ts.length === 0) continue;
+    let sum = ts.reduce((acc,t)=>acc+t.c,0);
+    sum = parseFloat(sum.toFixed(6));
+    let xs = e===0?'(constante)':'x'+(e>1?sup(e):'');
+    lines.push(`  grado ${e} (${xs}): ` + ts.map(t=>termStr(t.c,e)).join(' + ').replace(/\+ -/g,'- ') + ` = ${termStr(sum,e)}`);
+  }
+  return lines.join('\n');
+}
+
+function limpiar() {
+  document.getElementById('expr1').value = '';
+  document.getElementById('expr2').value = '';
+  document.getElementById('resultCard').className = 'result-card';
+}
+</script>
+</body>
+</html>
